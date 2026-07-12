@@ -3,6 +3,8 @@ let client=null;
 export const isConfigured=()=>APP_MODE==='supabase';
 export async function getClient(){if(!isConfigured())return null;if(client)return client;const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');client=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return client}
 export async function signIn(email,password){const c=await getClient();return c.auth.signInWithPassword({email,password})}
+export async function requestPasswordReset(email){const c=await getClient();return c.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin})}
+export async function updatePassword(password){const c=await getClient();return c.auth.updateUser({password})}
 export async function signOut(){const c=await getClient();return c?.auth.signOut()}
 export async function currentIdentity(){const c=await getClient();if(!c)return null;const {data:{session}}=await c.auth.getSession();if(!session)return null;const {data:profile}=await c.from('profiles').select('display_name,role,active').eq('id',session.user.id).single();if(!profile?.active)return null;return{userId:session.user.id,email:session.user.email,user:profile.display_name||session.user.email,role:profile.role,session}}
 export async function onAuthChange(cb){const c=await getClient();if(!c)return()=>{};const {data}=c.auth.onAuthStateChange((_event,session)=>cb(session));return()=>data.subscription.unsubscribe()}

@@ -1,46 +1,49 @@
-﻿# PPG Comparateur achats
+﻿# OptiAchats
 
-Application interne de comparaison de prix fournisseurs.
+Application interne sécurisée de comparaison de tarifs et d’optimisation de commandes fournisseurs.
 
-## Fonctionnalités
+## Fonctions principales
 
-- Import de bons de commande PDF au format Loudet.
-- Extraction des colonnes `Notre réf.` et `Qté` sur toutes les pages.
-- Comparaison PPG Direct, Promopaint et Colorbox.
-- Exclusion des paniers incomplets du classement global.
-- Modification et ajout de références et tarifs.
-- Sauvegarde locale du catalogue dans le navigateur.
-- Import/export du catalogue et export des résultats.
+- lecture des bons de commande PDF Loudet, Excel, CSV et TXT ;
+- écran de validation des références et quantités avant calcul ;
+- catalogue éditable, recherche, doublons et prix manquants ;
+- fournisseurs dynamiques avec franco en montant ou poids, frais de port et minimum de commande ;
+- trois scénarios : prix minimum, meilleur compromis et panier complet unique ;
+- plan d’achat détaillé : produits et quantités à commander chez chaque fournisseur ;
+- import tarifaire Excel/CSV, sauvegarde JSON et exports CSV/PDF ;
+- historique des analyses et journal des modifications ;
+- Supabase Auth, rôles, RLS et invitations administrateur ;
+- build sécurisé pour Vercel.
 
-## Lancer l'application
-
-Depuis ce dossier :
+## Développement local
 
 ```powershell
-python -m http.server 8080
+npm run serve
 ```
 
-Puis ouvrez http://localhost:8080. Un serveur local est préférable à l'ouverture directe de `index.html` pour l'import PDF.
+Ouvrir `http://localhost:8080`. Sans configuration Supabase, l’application fonctionne en mode local avec `localStorage`.
 
-## Données
+## Tests et build
 
-- `assets/data/catalogue.js` contient le catalogue initial.
-- Les changements sont enregistrés dans le `localStorage` du navigateur.
-- L'export JSON permet de sauvegarder ou transférer les tarifs.
+```powershell
+npm test
+npm run build
+```
 
-## Publication GitHub Pages
-
-Dans les paramètres du dépôt GitHub, activez **Pages**, choisissez **Deploy from a branch**, puis la branche `main` et le dossier `/ (root)`.
+Le build est généré dans `dist/`. Si `SUPABASE_URL` est défini, le catalogue initial est retiré du bundle de production et les données doivent provenir de Supabase.
 
 ## Structure
 
 ```text
-ppg-comparateur/
-├── index.html
-├── assets/
-│   ├── css/styles.css
-│   ├── data/catalogue.js
-│   └── js/app.js
-├── .gitignore
-└── README.md
+assets/js/app.js             interface
+assets/js/state.js           état local et migration
+assets/js/order-parser.js    PDF, Excel, CSV et TXT
+assets/js/optimizer.js       moteur multi-scénarios
+assets/js/supabase-client.js authentification et synchronisation
+assets/data/initial-data.js  données de démonstration locale
+supabase/schema.sql          tables, rôles et RLS
+supabase/functions/          invitation sécurisée
+scripts/build.mjs            build Vercel
 ```
+
+Consultez [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) pour Supabase et Vercel.

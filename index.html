@@ -1,66 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PPG — Optimiseur de Commande</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="assets/css/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Comparateur interne de tarifs et optimiseur de commandes">
+  <title>OptiAchats - Comparateur fournisseurs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-<header>
-  <div class="logo">
-    <div class="logo-icon">PPG</div>
-    <div class="logo-text">
-      <h1>Optimiseur de Commande</h1>
-      <p>PPG Direct · Promopaint · Colorbox — Tarif 01/02/2026</p>
-    </div>
-  </div>
-  <div class="header-pills">
-    <div class="pill"><div class="dot ppg"></div> PPG franco 500 kg</div>
-    <div class="pill"><div class="dot pp"></div> Promopaint franco 450 €</div>
-    <div class="pill"><div class="dot cb"></div> Colorbox franco 500 €</div>
-  </div>
-</header>
-<div class="layout">
-  <div class="left-panel">
-    <div class="panel-title">📋 Votre liste de commande</div>
-    <div class="input-hint">
-      Collez vos références une par ligne.<br>
-      Format : <code>REF ; QTÉ</code> ou <code>REF QTÉ</code> ou <code>REF, QTÉ</code><br>
-      Exemple : <code>D8177/E5 ; 20</code>
-    </div>
-    <textarea id="inputArea" placeholder="D8177/E5 ; 20&#10;D8307/E2.5 ; 12&#10;D8131/E5 ; 15&#10;T403/E0.5 ; 3&#10;D8115/E1 ; 6"></textarea>
-    <div class="btn-row">
-      <button class="btn primary" onclick="calculate()">⚡ Calculer</button>
-      <button class="btn danger" onclick="reset()">✕ Effacer</button>
-    </div>
-    <div class="franco-section">
-      <div class="franco-label">Règles franco de port</div>
-      <div class="franco-card"><div class="franco-dot" style="background:var(--ppg-col)"></div><div class="franco-name">PPG Direct</div><div class="franco-rule">500 kg (1L = 1kg)</div></div>
-      <div class="franco-card"><div class="franco-dot" style="background:var(--pp-col)"></div><div class="franco-name">Promopaint</div><div class="franco-rule">450 € HT</div></div>
-      <div class="franco-card"><div class="franco-dot" style="background:var(--cb-col)"></div><div class="franco-name">Colorbox</div><div class="franco-rule">500 € HT</div></div>
-    </div>
-  </div>
-  <div class="right-panel" id="rightPanel">
-    <div class="empty-state" id="emptyState">
-      <div class="big-icon">🧮</div>
-      <h2>Collez votre liste</h2>
-      <p>Entrez vos références et quantités à gauche, puis cliquez sur <strong>Calculer</strong> pour voir instantanément chez qui commander chaque produit.</p>
-    </div>
-    <div id="results" style="display:none;flex-direction:column;gap:20px;"></div>
-  </div>
-</div>
+  <div id="loginGate" class="login-gate hidden" aria-live="polite"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">OA</span><div><strong>OptiAchats</strong><small>Comparateur interne</small></div></div>
+      <nav id="mainNav" class="nav-list">
+        <button data-view="analysis" class="nav-item active"><span>⌁</span>Nouvelle analyse</button>
+        <button data-view="catalog" class="nav-item"><span>▦</span>Catalogue</button>
+        <button data-view="suppliers" class="nav-item"><span>◫</span>Fournisseurs</button>
+        <button data-view="history" class="nav-item"><span>↺</span>Historique</button>
+        <button data-view="admin" class="nav-item admin-only"><span>⚙</span>Administration</button>
+      </nav>
+      <div class="sidebar-foot"><div id="syncStatus" class="sync-status"><i></i><span>Mode local</span></div><button id="logoutBtn" class="link-btn hidden">Se déconnecter</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><h1 id="viewTitle">Nouvelle analyse</h1><p id="viewSubtitle">Importez puis vérifiez votre commande avant comparaison.</p></div><div class="top-actions"><span id="userBadge" class="user-badge">Mode local</span><button id="quickNew" class="btn primary">+ Nouvelle analyse</button></div></header>
 
+      <section id="analysisView" class="view active">
+        <div class="workflow"><span class="step active" data-step="1">1 <b>Importer</b></span><i></i><span class="step" data-step="2">2 <b>Vérifier</b></span><i></i><span class="step" data-step="3">3 <b>Optimiser</b></span></div>
+        <div class="analysis-grid">
+          <div class="stack">
+            <article class="card pad">
+              <div class="section-head"><div><h2>Commande à analyser</h2><p>PDF Loudet, Excel, CSV, TXT ou saisie manuelle.</p></div><span id="orderMeta" class="tag">Aucun document</span></div>
+              <label id="dropZone" class="drop-zone"><input id="orderFile" type="file" accept=".pdf,.xlsx,.xls,.csv,.txt" hidden><span class="drop-icon">⇧</span><b>Déposez votre bon de commande</b><small>Le document est analysé dans votre navigateur</small></label>
+              <div class="divider"><span>ou saisir manuellement</span></div>
+              <div class="inline"><textarea id="manualOrder" rows="4" placeholder="D8131 ; 10&#10;T400 ; 8"></textarea><button id="parseManual" class="btn">Analyser</button></div>
+            </article>
+            <article class="card pad">
+              <div class="section-head"><div><h2>Lignes détectées</h2><p>Corrigez les références et quantités avant optimisation.</p></div><div class="inline-actions"><button id="addLine" class="btn small">+ Ligne</button><button id="clearOrder" class="btn small ghost">Effacer</button></div></div>
+              <div id="validationSummary" class="validation-summary empty">Importez une commande pour commencer.</div>
+              <div class="table-wrap order-table-wrap"><table><thead><tr><th>Notre réf.</th><th>Référence catalogue</th><th>Désignation</th><th>Qté</th><th>État</th><th></th></tr></thead><tbody id="orderBody"></tbody></table></div>
+              <div class="card-foot"><label class="field compact"><span>Numéro de commande</span><input id="orderNumber" placeholder="Ex. CF009405"></label><button id="runOptimization" class="btn primary" disabled>Calculer les scénarios</button></div>
+            </article>
+          </div>
+          <aside class="stack">
+            <article class="card pad"><div class="section-head"><div><h2>Fournisseurs comparés</h2><p>Activez ceux à mettre en concurrence.</p></div></div><div id="analysisSuppliers" class="supplier-select"></div></article>
+            <article class="card pad tips"><h3>Contrôles automatiques</h3><ul><li>Références absentes du catalogue</li><li>Quantités invalides ou nulles</li><li>Prix manquants par fournisseur</li><li>Paniers incomplets exclus du classement</li></ul></article>
+          </aside>
+        </div>
+        <div id="optimizationResults" class="results-zone hidden"></div>
+      </section>
 
-<div class="modal" id="catalogModal"><div class="box"><div class="mh"><h2>Catalogue & prix</h2><input id="catSearch" class="search" placeholder="Rechercher…"><button class="tool" onclick="addP()">+ Article</button><button class="tool" onclick="exportData()">Exporter</button><label class="tool">Importer<input id="imp" type="file" accept=".json" hidden></label><button class="tool" onclick="catalogModal.classList.remove('open')">Fermer</button></div><div class="mb"><p style="color:var(--muted)">Cliquez dans une cellule pour modifier un tarif. Les changements sont enregistrés automatiquement sur cet ordinateur.</p><table class="et"><thead><tr><th>Référence</th><th>Désignation</th><th>Cond.</th><th>PPG</th><th>Promopaint</th><th>Colorbox</th><th></th></tr></thead><tbody id="catBody"></tbody></table></div></div></div>
-<script src="assets/data/catalogue.js"></script>
-<script src="assets/js/app.js"></script>
+      <section id="catalogView" class="view">
+        <div class="stats-grid" id="catalogStats"></div>
+        <article class="card"><div class="toolbar"><input id="catalogSearch" class="search" placeholder="Rechercher une référence ou désignation"><select id="catalogFilter"><option value="all">Tous les articles</option><option value="incomplete">Prix incomplets</option><option value="duplicates">Doublons</option></select><button id="importPrices" class="btn">Importer Excel/CSV</button><input id="priceFile" type="file" accept=".xlsx,.xls,.csv" hidden><button id="addProduct" class="btn primary">+ Article</button></div><div class="table-wrap catalog-wrap"><table><thead id="catalogHead"></thead><tbody id="catalogBody"></tbody></table></div><div class="pagination"><button id="prevPage" class="btn small">Précédent</button><span id="pageInfo"></span><button id="nextPage" class="btn small">Suivant</button></div></article>
+      </section>
+
+      <section id="suppliersView" class="view"><div class="page-action"><div><h2>Paramètres fournisseurs</h2><p>Les frais et minimums sont intégrés au moteur d’optimisation.</p></div><button id="addSupplier" class="btn primary">+ Fournisseur</button></div><div id="supplierCards" class="supplier-grid"></div></section>
+
+      <section id="historyView" class="view"><article class="card"><div class="toolbar"><input id="historySearch" class="search" placeholder="Rechercher un numéro ou une référence"><button id="exportHistory" class="btn">Exporter CSV</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Commande</th><th>Lignes</th><th>Scénario retenu</th><th>Total</th><th>Économie</th><th>Utilisateur</th><th></th></tr></thead><tbody id="historyBody"></tbody></table></div></article></section>
+
+      <section id="adminView" class="view"><div class="admin-grid"><article class="card pad"><h2>Sécurité et connexion</h2><p class="muted">Supabase désactivé tant que les variables d’environnement ne sont pas configurées.</p><div id="backendState" class="backend-state"></div></article><article class="card pad"><h2>Utilisateurs</h2><p class="muted">Invitez un collaborateur et choisissez son niveau d?acc?s.</p><div id="userAdmin"><div class="form-grid"><label class="field"><span>E-mail</span><input id="inviteEmail" type="email"></label><label class="field"><span>R?le</span><select id="inviteRole"><option value="viewer">Lecture seule</option><option value="buyer">Acheteur</option><option value="admin">Administrateur</option></select></label></div><button id="inviteUserBtn" class="btn primary" style="margin-top:10px">Envoyer l?invitation</button><div id="profileList" class="audit-list" style="margin-top:12px"></div></div></article><article class="card pad"><h2>Sauvegarde locale</h2><p class="muted">Exportez toutes les données avant une migration ou un changement de poste.</p><div class="button-stack"><button id="exportBackup" class="btn">Exporter la sauvegarde JSON</button><label class="btn">Importer une sauvegarde<input id="backupFile" type="file" accept=".json" hidden></label><button id="resetDemo" class="btn danger">Réinitialiser les données locales</button></div></article><article class="card pad"><h2>Journal des modifications</h2><div id="auditList" class="audit-list"></div></article></div></section>
+    </main>
+  </div>
+  <div id="modalRoot"></div><div id="toast" class="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" onerror="this.remove()"></script>
+  <script src="env.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
-
-
 
 
 

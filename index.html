@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPG — Optimiseur de Commande</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">PPG</div>
+    <div class="logo-text">
+      <h1>Optimiseur de Commande</h1>
+      <p>PPG Direct · Promopaint · Colorbox — Tarif 01/02/2026</p>
+    </div>
+  </div>
+  <div class="header-pills">
+    <div class="pill"><div class="dot ppg"></div> PPG franco 500 kg</div>
+    <div class="pill"><div class="dot pp"></div> Promopaint franco 450 €</div>
+    <div class="pill"><div class="dot cb"></div> Colorbox franco 500 €</div>
+  </div>
+</header>
+<div class="layout">
+  <div class="left-panel">
+    <div class="panel-title">📋 Votre liste de commande</div>
+    <div class="input-hint">
+      Collez vos références une par ligne.<br>
+      Format : <code>REF ; QTÉ</code> ou <code>REF QTÉ</code> ou <code>REF, QTÉ</code><br>
+      Exemple : <code>D8177/E5 ; 20</code>
+    </div>
+    <textarea id="inputArea" placeholder="D8177/E5 ; 20&#10;D8307/E2.5 ; 12&#10;D8131/E5 ; 15&#10;T403/E0.5 ; 3&#10;D8115/E1 ; 6"></textarea>
+    <div class="btn-row">
+      <button class="btn primary" onclick="calculate()">⚡ Calculer</button>
+      <button class="btn danger" onclick="reset()">✕ Effacer</button>
+    </div>
+    <div class="franco-section">
+      <div class="franco-label">Règles franco de port</div>
+      <div class="franco-card"><div class="franco-dot" style="background:var(--ppg-col)"></div><div class="franco-name">PPG Direct</div><div class="franco-rule">500 kg (1L = 1kg)</div></div>
+      <div class="franco-card"><div class="franco-dot" style="background:var(--pp-col)"></div><div class="franco-name">Promopaint</div><div class="franco-rule">450 € HT</div></div>
+      <div class="franco-card"><div class="franco-dot" style="background:var(--cb-col)"></div><div class="franco-name">Colorbox</div><div class="franco-rule">500 € HT</div></div>
+    </div>
+  </div>
+  <div class="right-panel" id="rightPanel">
+    <div class="empty-state" id="emptyState">
+      <div class="big-icon">🧮</div>
+      <h2>Collez votre liste</h2>
+      <p>Entrez vos références et quantités à gauche, puis cliquez sur <strong>Calculer</strong> pour voir instantanément chez qui commander chaque produit.</p>
+    </div>
+    <div id="results" style="display:none;flex-direction:column;gap:20px;"></div>
+  </div>
+</div>
+
+
+<div class="modal" id="catalogModal"><div class="box"><div class="mh"><h2>Catalogue & prix</h2><input id="catSearch" class="search" placeholder="Rechercher…"><button class="tool" onclick="addP()">+ Article</button><button class="tool" onclick="exportData()">Exporter</button><label class="tool">Importer<input id="imp" type="file" accept=".json" hidden></label><button class="tool" onclick="catalogModal.classList.remove('open')">Fermer</button></div><div class="mb"><p style="color:var(--muted)">Cliquez dans une cellule pour modifier un tarif. Les changements sont enregistrés automatiquement sur cet ordinateur.</p><table class="et"><thead><tr><th>Référence</th><th>Désignation</th><th>Cond.</th><th>PPG</th><th>Promopaint</th><th>Colorbox</th><th></th></tr></thead><tbody id="catBody"></tbody></table></div></div></div>
+<script src="assets/data/catalogue.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
+
+
+
+
+

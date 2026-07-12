@@ -1,4 +1,4 @@
-﻿# OptiAchats
+# OptiAchats
 
 Application interne sécurisée de comparaison de tarifs et d’optimisation de commandes fournisseurs.
 
@@ -10,7 +10,7 @@ Application interne sécurisée de comparaison de tarifs et d’optimisation de 
 - fournisseurs dynamiques avec franco en montant ou poids, frais de port et minimum de commande ;
 - trois scénarios : prix minimum, meilleur compromis et panier complet unique ;
 - plan d’achat détaillé : produits et quantités à commander chez chaque fournisseur ;
-- import tarifaire Excel/CSV, sauvegarde JSON et exports CSV/PDF ;
+- import tarifaire Excel/CSV avec aperçu avant validation, sauvegarde JSON et exports CSV/PDF ;
 - historique des analyses et journal des modifications ;
 - Supabase Auth, rôles, RLS et invitations administrateur ;
 - build sécurisé pour Vercel.
